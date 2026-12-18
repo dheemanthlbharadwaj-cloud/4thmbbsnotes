@@ -69,3 +69,9 @@ if(hs.length&&'IntersectionObserver' in window&&side){
    var r=a.getBoundingClientRect(),sr=side.getBoundingClientRect();if(r.top<sr.top||r.bottom>sr.bottom)a.scrollIntoView({block:'center'})}})},{rootMargin:'-60px 0px -75% 0px'});
  hs.forEach(function(h){io.observe(h)})}
 })();
+
+(function(){function mark(){document.querySelectorAll('.tw').forEach(function(w){
+var o=w.scrollWidth>w.clientWidth+4;w.classList.toggle('scrollx',o);
+if(o&&!(w.previousElementSibling&&w.previousElementSibling.classList.contains('swipe'))){var h=document.createElement('div');h.className='swipe';h.textContent='Wide table: swipe sideways to see all columns \u2192';w.parentNode.insertBefore(h,w);}
+if(!o&&w.previousElementSibling&&w.previousElementSibling.classList.contains('swipe'))w.previousElementSibling.remove();});}
+window.addEventListener('load',mark);window.addEventListener('resize',mark);})();
