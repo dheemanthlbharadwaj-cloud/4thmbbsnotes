@@ -70,6 +70,8 @@ if(hs.length&&'IntersectionObserver' in window&&side){
  hs.forEach(function(h){io.observe(h)})}
 })();
 
+(function(){var b=document.getElementById('mode');function set(e){document.body.classList.toggle('examonly',e);if(b)b.textContent=e?'Exam only':'Learn + Exam';try{localStorage.setItem('examonly',e?'1':'')}catch(x){}}
+var e=false;try{e=localStorage.getItem('examonly')==='1'}catch(x){}set(e);if(b)b.addEventListener('click',function(){set(!document.body.classList.contains('examonly'))});})();
 (function(){function mark(){document.querySelectorAll('.tw').forEach(function(w){
 var o=w.scrollWidth>w.clientWidth+4;w.classList.toggle('scrollx',o);
 if(o&&!(w.previousElementSibling&&w.previousElementSibling.classList.contains('swipe'))){var h=document.createElement('div');h.className='swipe';h.textContent='Wide table: swipe sideways to see all columns \u2192';w.parentNode.insertBefore(h,w);}
