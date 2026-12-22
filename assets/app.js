@@ -72,8 +72,8 @@ if(hs.length&&'IntersectionObserver' in window&&side){
 
 (function(){var b=document.getElementById('mode');function set(e){document.body.classList.toggle('examonly',e);if(b)b.textContent=e?'Exam only':'Learn + Exam';try{localStorage.setItem('examonly',e?'1':'')}catch(x){}}
 var e=false;try{e=localStorage.getItem('examonly')==='1'}catch(x){}set(e);if(b)b.addEventListener('click',function(){set(!document.body.classList.contains('examonly'))});})();
-(function(){function mark(){document.querySelectorAll('.tw').forEach(function(w){
+(function(){function mark(){document.querySelectorAll('.tw,.dgs').forEach(function(w){
 var o=w.scrollWidth>w.clientWidth+4;w.classList.toggle('scrollx',o);
-if(o&&!(w.previousElementSibling&&w.previousElementSibling.classList.contains('swipe'))){var h=document.createElement('div');h.className='swipe';h.textContent='Wide table: swipe sideways to see all columns \u2192';w.parentNode.insertBefore(h,w);}
+if(o&&!(w.previousElementSibling&&w.previousElementSibling.classList.contains('swipe'))){var h=document.createElement('div');h.className='swipe';h.textContent='Swipe sideways to see the whole thing \u2192';w.parentNode.insertBefore(h,w);}
 if(!o&&w.previousElementSibling&&w.previousElementSibling.classList.contains('swipe'))w.previousElementSibling.remove();});}
 window.addEventListener('load',mark);window.addEventListener('resize',mark);})();
