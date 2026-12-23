@@ -77,3 +77,38 @@ var o=w.scrollWidth>w.clientWidth+4;w.classList.toggle('scrollx',o);
 if(o&&!(w.previousElementSibling&&w.previousElementSibling.classList.contains('swipe'))){var h=document.createElement('div');h.className='swipe';h.textContent='Swipe sideways to see the whole thing \u2192';w.parentNode.insertBefore(h,w);}
 if(!o&&w.previousElementSibling&&w.previousElementSibling.classList.contains('swipe'))w.previousElementSibling.remove();});}
 window.addEventListener('load',mark);window.addEventListener('resize',mark);})();
+
+(function(){
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+var root=document.documentElement.getAttribute('data-root')||'';
+var path=location.pathname.replace(/^.*\/(?=[^\/]+\/[^\/]+$)/,'');
+/* text size */
+var sz=parseFloat(ls('fs')||'17');document.body.style.fontSize=sz+'px';
+function addTsz(){var s=document.querySelector('.side');if(!s||s.querySelector('.tsz'))return;var d=document.createElement('div');d.className='tsz';d.innerHTML='Text size <button type="button" data-d="-1">A\u2212</button><button type="button" data-d="1">A+</button>';d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;sz=Math.max(14,Math.min(26,sz+(+b.dataset.d)*1.5));document.body.style.fontSize=sz+'px';ls('fs',String(sz));});s.insertBefore(d,s.firstChild);}
+addTsz();
+/* zoom */
+document.addEventListener('click',function(e){var im=e.target.closest('main figure img,main .dgs img');if(!im)return;var a=im.closest('a');if(a)e.preventDefault();
+var o=document.createElement('div');o.className='zoomov';var i2=document.createElement('img');i2.src=im.currentSrc||im.src;i2.alt=im.alt||'';var x=document.createElement('button');x.className='zx';x.textContent='Close';var h=document.createElement('div');h.className='zh';h.textContent='Pinch or scroll to zoom and move';o.appendChild(i2);o.appendChild(x);o.appendChild(h);document.body.appendChild(o);document.body.style.overflow='hidden';
+function c(){o.remove();document.body.style.overflow='';}x.addEventListener('click',c);o.addEventListener('click',function(ev){if(ev.target===o)c();});},true);
+/* done ticks (chapter pages of subjects only) */
+var isChap=/^(medicine|surgery|obg|paediatrics|ent|ophthalmology)\/(\d[^\/]*)\.html$/.test(path);
+function doneKey(id){return 'done:'+path+'#'+id}
+if(isChap){
+var skip=/^(index|index of topics|verification note)$/i;
+document.querySelectorAll('main h2[id]').forEach(function(h){if(skip.test(h.textContent.trim()))return;var b=document.createElement('button');b.type='button';b.className='dn';var id=h.id;function r(){var on=ls(doneKey(id))==='1';b.classList.toggle('on',on);b.textContent=on?'\u2713 Done':'Mark done';}r();b.addEventListener('click',function(){ls(doneKey(id),ls(doneKey(id))==='1'?null:'1');r();paint();});h.insertBefore(b,h.firstChild);});
+/* remember place */
+var hs=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return !skip.test(h.textContent.trim())});
+var t=null;window.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){var cur=null;for(var i=0;i<hs.length;i++){if(hs[i].getBoundingClientRect().top<120)cur=hs[i];}if(cur)ls('last',JSON.stringify({p:path,id:cur.id,t:cur.textContent.replace(/(Mark done|\u2713 Done)/,'').trim(),root:root}));},400);},{passive:true});
+}
+function paint(){
+document.querySelectorAll('.side li a').forEach(function(a){var h=a.getAttribute('href')||'';if(h.charAt(0)==='#'){a.parentNode.classList.toggle('isdone',ls('done:'+path+h)==='1');}});
+document.querySelectorAll('.toc2 li a, .side li a').forEach(function(a){var m=(a.getAttribute('href')||'').match(/^(?:\.\.\/)?(?:([a-z]+)\/)?([^\/#]+\.html)#(.+)$/);if(!m)return;var pg;var cur=path.split('/');var sub=m[1]||cur[0];pg=sub+'/'+m[2];if(!m[1]&&!/\//.test(path))return;var on=ls('done:'+pg+'#'+m[3])==='1';a.parentNode.classList.toggle('isdone',on);});
+document.querySelectorAll('[data-n]').forEach(function(el){var subj=el.getAttribute('data-s'),n=+el.getAttribute('data-n'),d=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('done:'+subj+'/')===0&&localStorage.getItem(k)==='1')d++;}}catch(e){}
+var p=el.querySelector('.prog');if(!p){p=document.createElement('div');p.className='prog';el.appendChild(p);}p.innerHTML=d+' of '+n+' questions done<i><b style="width:'+Math.min(100,Math.round(100*d/n))+'%"></b></i>';});
+}
+paint();
+/* resume link on home */
+var home=document.getElementById('resume-slot');if(home){var l=null;try{l=JSON.parse(ls('last')||'null')}catch(e){}if(l&&l.p){var a=document.createElement('a');a.className='hero';a.id='resume';a.href=l.p+'#'+l.id;a.innerHTML='Continue where you left off<small>'+l.t.replace(/</g,'&lt;')+'</small>';home.appendChild(a);}}
+/* offline */
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register(root+'sw.js').catch(function(){});}
+})();
