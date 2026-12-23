@@ -87,7 +87,7 @@ var sz=parseFloat(ls('fs')||'17');document.body.style.fontSize=sz+'px';
 function addTsz(){var s=document.querySelector('.side');if(!s||s.querySelector('.tsz'))return;var d=document.createElement('div');d.className='tsz';d.innerHTML='Text size <button type="button" data-d="-1">A\u2212</button><button type="button" data-d="1">A+</button>';d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;sz=Math.max(14,Math.min(26,sz+(+b.dataset.d)*1.5));document.body.style.fontSize=sz+'px';ls('fs',String(sz));});s.insertBefore(d,s.firstChild);}
 addTsz();
 /* zoom */
-document.addEventListener('click',function(e){var im=e.target.closest('main figure img,main .dgs img');if(!im)return;var a=im.closest('a');if(a)e.preventDefault();
+document.addEventListener('click',function(e){var im=e.target.closest('main figure:not(.dg) img');if(!im)return;var a=im.closest('a');if(a)e.preventDefault();
 var o=document.createElement('div');o.className='zoomov';var i2=document.createElement('img');i2.src=im.currentSrc||im.src;i2.alt=im.alt||'';var x=document.createElement('button');x.className='zx';x.textContent='Close';var h=document.createElement('div');h.className='zh';h.textContent='Pinch or scroll to zoom and move';o.appendChild(i2);o.appendChild(x);o.appendChild(h);document.body.appendChild(o);document.body.style.overflow='hidden';
 function c(){o.remove();document.body.style.overflow='';}x.addEventListener('click',c);o.addEventListener('click',function(ev){if(ev.target===o)c();});},true);
 /* done ticks (chapter pages of subjects only) */
